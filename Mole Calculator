@@ -1,0 +1,28 @@
+# The goal of this project is to create a mole calculator.
+# This project is heavily inspired from my previous project, the molar mass calculator.
+# Therefore, no sources were used in the creation of this project.
+import periodic_element_dictionary
+periodic_element_dict = periodic_element_dictionary.periodic_element_dict
+
+
+def calculate_moles(sample_mass, molecule):
+    total_molar_mass = 0
+    for element, count in molecule:
+        if element in periodic_element_dict:
+            molar_mass = periodic_element_dict[element][1]
+            total_molar_mass += molar_mass * count
+            mole = sample_mass / total_molar_mass
+        else:
+            raise ValueError(f"Element '{element}' not found in periodic table.")
+    print(f"{molecule}: {mole} moles")
+    return sample_mass / total_molar_mass
+# I integrated my previous project, the molar mass calculator, into this project to calculate the molar mass of the molecule.
+# The limitation of this project is that it can only calculate the moles of a molecule if there a known sample mass.
+
+
+calculate_moles(18.016, [("H", 2), ("O", 1)])
+
+# Personal Comments
+# I feel as though this project did not really stimulate my problem solving skills as much as my previous project.
+# Therefore, I plan to build onto this project in the future with a more compact and sophisticated code that can
+# calculate molar mass, moles and sample mass of a molecule given any two of the three variables.
