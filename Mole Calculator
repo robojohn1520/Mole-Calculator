@@ -1,28 +1,130 @@
-# The goal of this project is to create a mole calculator.
-# This project is heavily inspired from my previous project, the molar mass calculator.
-# Therefore, no sources were used in the creation of this project.
+"""
+              MOLAR RELATIONSHIP CALCULATOR
+                     INTRODUCTION
+Ever since I have started learning programming, I have always
+wanted to see if I could automate certain calculations in
+chemistry with my own skills. With this project, I have attained
+my first step into that direction! This script of code dives into
+the processes of the molar relationship calculation processes
+which is a foundational calculation formula (n=m/M) in the field
+of chemistry and this project has been further refined such that
+ missing parameters does not cause an error to show.
+"""
 import periodic_element_dictionary
-periodic_element_dict = periodic_element_dictionary.periodic_element_dict
+ped = periodic_element_dictionary.periodic_element_dict
 
+class Calculate:
+    def __init__(
+            self,
+            compound = None,
+            sample_mass = None,
+            mole = None
+    ):
+        """
+        This __init__ function allows for more flexible actions to be implemented in the following
+        lines. It also sets up parameters which I have set defaults to "None" so that I do not have
+        to later on specify each parameter with a value. Instead, I can specify which parameters I
+        want whilst leaving any paramters unspecified.
+        """
 
-def calculate_moles(sample_mass, molecule):
-    total_molar_mass = 0
-    for element, count in molecule:
-        if element in periodic_element_dict:
-            molar_mass = periodic_element_dict[element][1]
-            total_molar_mass += molar_mass * count
-            mole = sample_mass / total_molar_mass
+        self.compound = compound
+        self.sample_mass = sample_mass
+        self.mole = mole
+
+    def calculate_molar_relationship(self):
+        if self.compound is not None and self.sample_mass is not None:
+            total_molar_mass = 0
+            for element, count in self.compound:
+                if element in ped:
+                    molar_mass = ped[element][1]
+                    total_molar_mass += (molar_mass * count)
+                    moles = (self.sample_mass / total_molar_mass)
+                else:
+                    raise ValueError(f"Element(s) in {self.compound} cannot be found in the dictionary.")
+            simplified_compound = "".join(f"{element}{count if count != 1 else ''}" for element, count in self.compound)
+            # simplified_compound is a new tool I found while researching how to make the output response
+            # look 'cleaner'.
+            print(f"M({simplified_compound}) = {total_molar_mass:.4g} g/mol")
+            print(f"n({simplified_compound}) = {moles:.4g} moles")
+            return self.sample_mass, total_molar_mass
+            """
+            This first branch allows for only the compound and sample_mass parameters to be used and
+            proceeds to its calculations.
+            """
+
+        elif self.compound is not None and self.mole is not None:
+            total_molar_mass = 0
+            for element, count in self.compound:
+                if element in ped:
+                    molar_mass = ped[element][1]
+                    total_molar_mass += (molar_mass * count)
+                    sample_mass = self.mole * total_molar_mass
+                else:
+                    raise ValueError(f"Element(s) in {self.compound} cannot be found in the dictionary.")
+            simplified_compound = "".join(f"{element}{count if count != 1 else ''}" for element, count in self.compound)
+            print(f"M({simplified_compound}) = {total_molar_mass:.4g} g/mol")
+            print(f"n({simplified_compound}) = {sample_mass:.4g} g")
+            return self.mole, total_molar_mass
+            """
+            This second branch allows for only the compound and mole parameters to be used and proceeds to
+            its calculations.
+            """
+
+        elif self.mole is not None and self.sample_mass is not None:
+            total_molar_mass = self.sample_mass / self.mole
+            print(f"M(Compound A): {total_molar_mass:.4g} g/mol")
+            return self.mole, self.sample_mass
+            """
+            This third branch only allows the sample_mass and mole parameters to be used and
+            it then proceeds to do its calculations.
+            """
+
         else:
-            raise ValueError(f"Element '{element}' not found in periodic table.")
-    print(f"{molecule}: {mole} moles")
-    return sample_mass / total_molar_mass
-# I integrated my previous project, the molar mass calculator, into this project to calculate the molar mass of the molecule.
-# The limitation of this project is that it can only calculate the moles of a molecule if there a known sample mass.
+             print("Please input the missing parameter to calculate the molar relationship.")
+             """
+             This one only activates if missing paramters are inputted which causes the previous branches
+             to not run its calculations.
+             """
 
 
-calculate_moles(18.016, [("H", 2), ("O", 1)])
+H2SO4 = Calculate(compound = [("H", 2), ("S", 1), ("O", 4)], mole = 20)
+# An example on how to format the compound paramter
+H2SO4.calculate_molar_relationship()
+# Outputs:
+# M(H2SO4) = 98.07 g/mol
+# n(H2SO4) = 1961 g
 
-# Personal Comments
-# I feel as though this project did not really stimulate my problem solving skills as much as my previous project.
-# Therefore, I plan to build onto this project in the future with a more compact and sophisticated code that can
-# calculate molar mass, moles and sample mass of a molecule given any two of the three variables.
+"""
+                LIMITATIONS
+The obvious limitation are the physical mechanics
+of the molecules that could be inputted. Any molecule,
+however ridiculous, can be inputted and will be 
+calculated accordingly. Additionally, the inefficient
+process of having a strict format for the compound
+variable can be annoying.
+
+                 CONCLUSION
+Overall, this project gave me so much value which
+even includes the rudimentary version of this which
+ran into errors when parameters were missing. I
+learned how to better apply flow control, format
+response such that it gives certain decimal places
+or significant figures and to combine elements
+within a tuple so it looks 'cleaner' as an output.
+I gained even more practice with implementing
+Object-Oriented Programming (OOP) even if it is
+in a small scale. However, I do also plan to add
+more features which covers the limitations I
+mentioned earlier when I learn more about 
+quantum mechanics, linear algebra and more
+programming tools such as parsing to cover the 
+inefficient format that has to be followed. I can
+already see more imporvements with my other
+projects that I can implement from this single
+project.
+
+                SOURCES
+https://www.youtube.com/watch?v=yYALsys-P_w (b001, 'Python Classes in 1 Minute!', 2023)
+https://www.geeksforgeeks.org/python/how-to-join-a-list-of-tuples-into-one-list/ (Manjeet Singh, 'How to Join a list of tuples into one list', 2025)
+CoPilot - Outlined the problem which was the flow control and assigning compound as [None] which allowed for the third branch to activate instead of crashing
+"""
